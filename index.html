@@ -1,0 +1,1082 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Sentio | Fine Arts & Studio</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Phosphor Icons -->
+    <script src="https://unpkg.com/@phosphor-icons/web"></script>
+    <style>
+        /* Global Typography Setup */
+        @import url('https://fonts.googleapis.com/css2?family=Bodoni+Moda:ital,opsz,wght@0,6..96,400;0,6..96,500;0,6..96,600;1,6..96,400&family=DM+Sans:opsz,wght@9..40,300;9..40,400;9..40,500&display=swap');
+        
+        html { scroll-behavior: smooth; }
+
+        html, body {
+            margin: 0 !important;
+            padding: 0 !important;
+            overflow-x: hidden !important;
+            width: 100%;
+            background-color: #FAF9F6;
+            font-family: 'Bodoni Moda', serif !important;
+            color: #2C2A26;
+            -webkit-font-smoothing: antialiased;
+            font-optical-sizing: auto;
+        }
+        
+        /* UI components Sans-Serif */
+        .font-sans, .nav-link, .side-nav-link, .announcement-text, button, .font-system, input, textarea {
+            font-family: ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif !important;
+        }
+
+        p, .description-text {
+            font-family: ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif !important;
+            color: #5a564e !important;
+            letter-spacing: -0.01em;
+            line-height: 1.7;
+        }
+
+        /* --- ✨ VERTICAL SIDEBAR LAYOUT --- */
+        .sentio-sidebar {
+            position: fixed;
+            left: 0;
+            top: 0;
+            height: 100vh;
+            width: 280px;
+            background-color: #FAF9F6;
+            border-right: 1px solid rgba(44, 42, 38, 0.05);
+            z-index: 100;
+            display: flex;
+            flex-direction: column;
+            padding: 60px 40px;
+            transition: transform 0.6s cubic-bezier(0.16, 1, 0.3, 1);
+        }
+
+        /* Content wrapper shifts right on desktop */
+        .main-content-wrapper {
+            margin-left: 0;
+            transition: margin-left 0.6s cubic-bezier(0.16, 1, 0.3, 1);
+        }
+        @media (min-width: 1024px) {
+            .main-content-wrapper {
+                margin-left: 280px; /* Width of the sidebar */
+            }
+            body.sidebar-hidden .main-content-wrapper {
+                margin-left: 0;
+            }
+            body.sidebar-hidden .sentio-sidebar {
+                transform: translateX(-100%);
+            }
+        }
+
+        /* ✨ Sidebar Toggle Button Transitions */
+        #sidebarToggleBtn {
+            position: fixed;
+            top: 50%;
+            left: 280px;
+            transform: translate(-50%, -50%);
+            z-index: 105;
+            transition: left 0.6s cubic-bezier(0.16, 1, 0.3, 1), transform 0.6s cubic-bezier(0.16, 1, 0.3, 1);
+        }
+        body.sidebar-hidden #sidebarToggleBtn {
+            left: 0;
+            transform: translate(50%, -50%);
+        }
+
+        /* Sidebar Link Animations */
+        .side-nav-link {
+            position: relative;
+            display: inline-block;
+            width: fit-content;
+        }
+        .side-nav-link::after {
+            content: '';
+            position: absolute;
+            width: 100%;
+            transform: scaleX(0);
+            height: 1px;
+            bottom: -4px;
+            left: 0;
+            background-color: currentColor;
+            transform-origin: bottom right;
+            transition: transform 0.4s cubic-bezier(0.86, 0, 0.07, 1);
+        }
+        .side-nav-link:hover::after {
+            transform: scaleX(1);
+            transform-origin: bottom left;
+        }
+
+        /* --- ✨ BI-DIRECTIONAL SCROLL REVEAL ANIMATIONS --- */
+        .reveal {
+            opacity: 1;
+            transform: translateY(0);
+            transition: opacity 1s cubic-bezier(0.16, 1, 0.3, 1), 
+                        transform 1s cubic-bezier(0.16, 1, 0.3, 1);
+            will-change: transform, opacity;
+        }
+        .js-animations-enabled .reveal { opacity: 0; transform: translateY(30px); }
+        .js-animations-enabled .reveal-visible { opacity: 1; transform: translateY(0); }
+
+        /* 3D Canvas Styling */
+        .art-canvas {
+            box-shadow: 0 10px 30px -10px rgba(0,0,0,0.3), 0 20px 40px -15px rgba(0,0,0,0.1);
+            transition: transform 0.8s cubic-bezier(0.25, 0.46, 0.45, 0.94);
+        }
+
+        /* Details Panel */
+        .details-panel {
+            transform: translateY(100%);
+            transition: transform 0.5s cubic-bezier(0.86, 0, 0.07, 1);
+        }
+        .details-panel.active { transform: translateY(0); }
+        .group:hover .img-zoom { transform: scale(1.05); }
+
+        /* Modals & Overlays */
+        #insightModal, #contactModal, #privacyModal, #termsModal { transition: opacity 0.4s ease, visibility 0.4s; }
+        .modal-hidden { opacity: 0; visibility: hidden; pointer-events: none; }
+        .modal-visible { opacity: 1; visibility: visible; pointer-events: auto; }
+        .canvas-shadow { box-shadow: 2px 5px 15px rgba(0,0,0,0.2); }
+
+        /* Form Styling */
+        .input-elegant {
+            background-color: transparent; border: none;
+            border-bottom: 1px solid rgba(44, 42, 38, 0.1);
+            padding: 12px 0; width: 100%; font-size: 14px;
+            transition: border-color 0.3s; outline: none;
+        }
+        .input-elegant:focus { border-bottom-color: #2C2A26; }
+        .file-upload-elegant {
+            position: relative; display: flex; align-items: center; gap: 10px;
+            font-size: 11px; text-transform: uppercase; letter-spacing: 0.1em;
+            color: #8b8276; cursor: pointer; margin-top: 15px;
+        }
+    </style>
+</head>
+<body class="selection:bg-[#e8e4db] selection:text-[#2C2A26]">
+
+    <!-- ✨ DESKTOP SIDEBAR NAVIGATION -->
+    <header class="sentio-sidebar hidden lg:flex">
+        <!-- Logo -->
+        <div class="mb-16 mt-4">
+            <h1 class="font-serif text-3xl tracking-tight text-[#2C2A26]">Sentio.finearts</h1>
+        </div>
+
+        <!-- Main Links -->
+        <nav class="flex flex-col flex-grow gap-8 mt-8">
+            <a href="#" class="side-nav-link text-[11px] uppercase tracking-[0.25em] font-medium text-[#2C2A26]">Home</a>
+            <a href="#featured-works" class="side-nav-link text-[11px] uppercase tracking-[0.25em] font-medium text-[#2C2A26]">Gallery</a>
+            <a href="#the-studio" class="side-nav-link text-[11px] uppercase tracking-[0.25em] font-medium text-[#2C2A26]">Story</a>
+        </nav>
+
+        <!-- Bottom Icons -->
+        <div class="mt-auto flex flex-col gap-6 pb-4">
+            <button class="flex items-center gap-4 text-[11px] uppercase tracking-widest hover:opacity-50 transition-opacity text-[#2C2A26]">
+                <i class="ph ph-magnifying-glass text-xl"></i> Search
+            </button>
+            <button onclick="openContactModal()" class="flex items-center gap-4 text-[11px] uppercase tracking-widest hover:opacity-50 transition-opacity text-[#2C2A26]">
+                <i class="ph ph-envelope-simple text-xl"></i> Contact
+            </button>
+        </div>
+    </header>
+
+    <!-- ✨ Sidebar Toggle Button (Desktop Only) -->
+    <button id="sidebarToggleBtn" class="hidden lg:flex w-6 h-6 bg-[#FAF9F6] border border-[#2C2A26]/20 rounded-full items-center justify-center shadow-md text-[#2C2A26] hover:bg-[#e8e4db] cursor-pointer focus:outline-none">
+        <i id="sidebarToggleIcon" class="ph ph-caret-left text-xs"></i>
+    </button>
+
+    <!-- CONTENT WRAPPER -->
+    <div class="main-content-wrapper">
+
+        <!-- Announcement Bar -->
+        <div id="announcement" class="announcement-text bg-[#2C2A26] text-[#FAF9F6] text-[9px] sm:text-[10px] py-2.5 text-center tracking-[0.2em] uppercase font-light w-full">
+            Complimentary Global Shipping on Orders Over $250
+        </div>
+
+        <!-- ✨ MOBILE TOP NAVIGATION -->
+        <nav class="lg:hidden sticky top-0 w-full z-40 px-6 py-4 flex justify-between items-center bg-[#FAF9F6]/95 backdrop-blur-md border-b border-[#2C2A26]/5 shadow-sm transition-all">
+            <button id="mobileMenuBtn" class="text-[#2C2A26] p-2 -ml-2"><i class="ph ph-list text-2xl"></i></button>
+
+            <div class="absolute left-1/2 -translate-x-1/2 font-serif text-2xl tracking-tight whitespace-nowrap text-[#2C2A26]">
+                Sentio.finearts
+            </div>
+
+            <div class="flex items-center text-[#2C2A26]">
+                <button onclick="openContactModal()" class="hover:opacity-60 transition-opacity relative p-2 -mr-2">
+                    <i class="ph ph-envelope-simple text-[22px]"></i>
+                </button>
+            </div>
+        </nav>
+
+        <!-- Section 2: Hero Layout -->
+        <section class="relative w-full min-h-[70vh] lg:min-h-[85vh] flex flex-col lg:flex-row items-center px-6 lg:px-20 py-16 lg:py-0 overflow-hidden bg-[#FAF9F6]">
+            <div class="w-full lg:w-5/12 z-20 flex flex-col justify-center lg:pr-16 mb-12 lg:mb-0 text-center lg:text-left reveal">
+                <p class="font-sans text-[9px] lg:text-[10px] tracking-[0.3em] uppercase mb-6 lg:mb-8 font-medium text-[#8b8276]">
+                    100+ paintings in one place
+                </p>
+                <h1 class="font-serif text-5xl sm:text-6xl lg:text-[4.5rem] leading-[1.1] lg:leading-[1.0] mb-6 lg:mb-8 text-[#2C2A26] tracking-tight">
+                    Transforming the<br class="hidden lg:block"> everyday object into art.
+                </h1>
+                <p class="text-[16px] lg:text-[18px] mb-10 lg:mb-12 max-w-md mx-auto lg:mx-0 font-light">
+                    Expressive paintings inspired by everyday objects, exploring emotion, atmosphere, and the beauty hidden in the ordinary. 
+                </p>
+                <div>
+                    <!-- ✨ Changed href to anchor to New Artwork -->
+                    <a href="#new-artwork" class="font-sans inline-block bg-[#2C2A26] text-[#FAF9F6] px-8 lg:px-10 py-3.5 lg:py-4 text-[10px] uppercase tracking-[0.2em] font-medium hover:bg-black transition-all">
+                        Explore new arrivals
+                    </a>
+                </div>
+            </div>
+
+            <div class="w-full lg:w-7/12 relative h-[400px] sm:h-[450px] lg:h-[80vh] flex items-center justify-center lg:justify-end reveal" style="transition-delay: 0.2s;">
+                <div class="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[70%] h-[80%] bg-[#e8e4db] rounded-full blur-[60px] lg:blur-[80px] -z-10 mix-blend-multiply opacity-60"></div>
+                <div class="relative w-full max-w-[500px] lg:max-w-[550px] h-[90%] lg:h-[85%]">
+                    <!-- Main Hero Image -->
+                    <div class="absolute top-0 right-0 w-[90%] lg:w-[85%] h-full overflow-hidden art-canvas group border-l-4 border-white/20">
+                        <img src="s4.jpg" alt="Main Painting" class="w-full h-full object-cover img-zoom" onerror="this.onerror=null; this.src='https://images.unsplash.com/photo-1541961017774-22349e4a1262?q=80&w=1200&auto=format&fit=crop';">
+                    </div>
+                    <!-- Secondary Detail Image -->
+                    <div class="absolute bottom-6 -left-4 lg:bottom-10 lg:-left-12 w-[50%] lg:w-[55%] aspect-square bg-[#FAF9F6] p-2 lg:p-3 shadow-xl z-20">
+                        <img src="s10.jpg" alt="Detail View" class="w-full h-full object-cover" onerror="this.onerror=null; this.src='https://images.unsplash.com/photo-1578500494198-246f612d3b3d?q=80&w=600&auto=format&fit=crop';">
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Section 3: Categories Section -->
+        <section class="w-full py-16 lg:py-24 bg-[#FAF9F6] border-y border-[#2C2A26]/10 px-6 lg:px-12">
+            <div class="max-w-7xl mx-auto flex flex-col md:flex-row justify-between items-center gap-12 lg:gap-0 text-[#2C2A26]">
+                <div class="w-full md:w-1/3 flex items-center gap-6 group cursor-pointer lg:pr-12 reveal">
+                    <div class="w-20 lg:w-24 h-20 lg:h-24 rounded-full overflow-hidden shrink-0 border border-[#2C2A26]/5 shadow-sm">
+                        <img src="s5.jpg" class="w-full h-full object-cover img-zoom object-top" onerror="this.onerror=null; this.src='https://images.unsplash.com/photo-1543857778-c4a1a3e0b2eb?q=80&w=600';">
+                    </div>
+                    <div>
+                        <h3 class="font-serif text-xl lg:text-2xl mb-1 lg:mb-2">Figurative</h3>
+                        <span class="text-[9px] uppercase tracking-[0.2em] text-[#8b8276] nav-link font-medium">Explore Collection</span>
+                    </div>
+                </div>
+
+                <div class="w-full md:w-1/3 flex items-center gap-6 group cursor-pointer lg:px-12 md:border-l border-[#2C2A26]/10 reveal" style="transition-delay: 0.1s;">
+                    <div class="w-20 lg:w-24 h-20 lg:h-24 rounded-full overflow-hidden shrink-0 border border-[#2C2A26]/5 shadow-sm bg-[#1a1a1a]">
+                        <img src="s8.jpg" class="w-full h-full object-cover img-zoom object-top" onerror="this.onerror=null; this.src='https://images.unsplash.com/photo-1579783901586-d88db74b4fe4?q=80&w=600';">
+                    </div>
+                    <div>
+                        <h3 class="font-serif text-xl lg:text-2xl mb-1 lg:mb-2">Avian Nature</h3>
+                        <span class="text-[9px] uppercase tracking-[0.2em] text-[#8b8276] nav-link font-medium">View Works</span>
+                    </div>
+                </div>
+
+                <div class="w-full md:w-1/3 flex items-center gap-6 group cursor-pointer lg:pl-12 md:border-l border-[#2C2A26]/10 reveal" style="transition-delay: 0.2s;">
+                    <div class="w-20 lg:w-24 h-20 lg:h-24 rounded-full overflow-hidden shrink-0 border border-[#2C2A26]/5 shadow-sm">
+                        <img src="s12.jpg" class="w-full h-full object-cover img-zoom" onerror="this.onerror=null; this.src='https://images.unsplash.com/photo-1508614999368-9260051292e5?q=80&w=600';">
+                    </div>
+                    <div>
+                        <h3 class="font-serif text-xl lg:text-2xl mb-1 lg:mb-2">Landscapes</h3>
+                        <span class="text-[9px] uppercase tracking-[0.2em] text-[#8b8276] nav-link font-medium">Browse Gallery</span>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Section 4: Product Grid (12 Slots) -->
+        <section id="featured-works" class="px-6 lg:px-16 py-20 lg:py-32 w-full bg-[#FAF9F6]">
+            <div class="flex flex-col items-center text-center mb-16 lg:mb-20 reveal">
+                <h2 class="font-serif text-3xl lg:text-4xl text-[#2C2A26] mb-4">Featured Works</h2>
+                <div class="w-12 h-[1px] bg-[#2C2A26]/20"></div>
+            </div>
+
+            <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-x-8 gap-y-16 max-w-[1600px] mx-auto text-[#2C2A26]">
+                
+                <!-- ROW 1 -->
+                <div class="group cursor-pointer reveal">
+                    <div onclick="toggleDetails(this)" class="relative aspect-[3/4] bg-[#1a1a1a] mb-6 overflow-hidden art-canvas border-l-4 border-white/20">
+                        <img src="s7.jpg" class="w-full h-full object-cover img-zoom opacity-95 group-hover:opacity-100" onerror="this.onerror=null; this.src='https://images.unsplash.com/photo-1541961017774-22349e4a1262?q=80&w=600';">
+                        <div class="details-panel absolute bottom-0 left-0 w-full p-6 bg-[#e8e4db]/95 backdrop-blur-md">
+                            <div class="flex flex-col items-center text-center gap-2 text-[#2C2A26]">
+                                <span class="font-sans text-[10px] uppercase tracking-[0.3em] font-medium mb-1">Canvas Specifications</span>
+                                <div class="text-[11px] font-medium flex gap-3">
+                                    <span>18x24</span><span class="opacity-30">|</span><span>24x36</span><span class="opacity-30">|</span><span>30x40</span>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="text-center">
+                        <h3 class="font-serif text-lg lg:text-xl mb-1 tracking-wide">Forbidden Fruit</h3>
+                        <p class="font-sans text-[11px] lg:text-[12px] opacity-70 mb-4">$1,200.00</p>
+                        <!-- Mobile Optimized Button (wider tap area) -->
+                        <button onclick="getCuratorInsight('Forbidden Fruit', 's7.jpg', 'https://images.unsplash.com/photo-1541961017774-22349e4a1262?q=80&w=600')" class="relative z-10 font-sans text-[10px] sm:text-[9px] uppercase tracking-[0.2em] font-bold border border-[#8b8276]/30 px-6 py-3 sm:py-1.5 hover:bg-[#2C2A26] hover:text-white transition-all w-full sm:w-auto">✨ View Insight</button>
+                    </div>
+                </div>
+                
+                <div class="group cursor-pointer reveal" style="transition-delay: 0.1s;">
+                    <div onclick="toggleDetails(this)" class="relative aspect-[3/4] bg-[#e8e4db] mb-6 overflow-hidden art-canvas border-l-4 border-white/20">
+                        <img src="s4.jpg" class="w-full h-full object-cover img-zoom opacity-95" onerror="this.onerror=null; this.src='https://images.unsplash.com/photo-1579783901586-d88db74b4fe4?q=80&w=600';">
+                        <div class="details-panel absolute bottom-0 left-0 w-full p-6 bg-[#e8e4db]/95 backdrop-blur-md">
+                            <div class="flex flex-col items-center text-center gap-2 text-[#2C2A26]">
+                                <span class="font-sans text-[10px] uppercase tracking-[0.3em] font-medium mb-1">Canvas Specifications</span>
+                                <div class="text-[11px] font-medium flex gap-3"><span>18x24</span><span class="opacity-30">|</span><span>24x36</span></div>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="text-center">
+                        <h3 class="font-serif text-lg lg:text-xl mb-1 tracking-wide">Ascension</h3>
+                        <p class="font-sans text-[11px] lg:text-[12px] opacity-70 mb-4">$1,400.00</p>
+                        <button onclick="getCuratorInsight('Ascension', 's4.jpg', 'https://images.unsplash.com/photo-1579783901586-d88db74b4fe4?q=80&w=600')" class="relative z-10 font-sans text-[10px] sm:text-[9px] uppercase tracking-[0.2em] font-bold border border-[#8b8276]/30 px-6 py-3 sm:py-1.5 hover:bg-[#2C2A26] hover:text-white transition-all w-full sm:w-auto">✨ View Insight</button>
+                    </div>
+                </div>
+
+                <div class="group cursor-pointer reveal" style="transition-delay: 0.2s;">
+                    <div onclick="toggleDetails(this)" class="relative aspect-[3/4] bg-[#e8e4db] mb-6 overflow-hidden art-canvas border-l-4 border-white/20">
+                        <img src="s5.jpg" class="w-full h-full object-cover img-zoom opacity-95 object-top" onerror="this.onerror=null; this.src='https://images.unsplash.com/photo-1543857778-c4a1a3e0b2eb?q=80&w=600';">
+                        <div class="details-panel absolute bottom-0 left-0 w-full p-6 bg-[#e8e4db]/95 backdrop-blur-md">
+                            <div class="flex flex-col items-center text-center gap-2 text-[#2C2A26]">
+                                <span class="font-sans text-[10px] uppercase tracking-[0.3em] font-medium mb-1">Canvas Specifications</span>
+                                <div class="text-[11px] font-medium flex gap-3"><span>24x24</span><span class="opacity-30">|</span><span>36x36</span></div>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="text-center">
+                        <h3 class="font-serif text-lg lg:text-xl mb-1 tracking-wide">The Red Rose</h3>
+                        <p class="font-sans text-[11px] lg:text-[12px] opacity-70 mb-4">$1,100.00</p>
+                        <button onclick="getCuratorInsight('The Red Rose', 's5.jpg', 'https://images.unsplash.com/photo-1543857778-c4a1a3e0b2eb?q=80&w=600')" class="relative z-10 font-sans text-[10px] sm:text-[9px] uppercase tracking-[0.2em] font-bold border border-[#8b8276]/30 px-6 py-3 sm:py-1.5 hover:bg-[#2C2A26] hover:text-white transition-all w-full sm:w-auto">✨ View Insight</button>
+                    </div>
+                </div>
+
+                <div class="group cursor-pointer reveal" style="transition-delay: 0.3s;">
+                    <div onclick="toggleDetails(this)" class="relative aspect-[3/4] bg-[#e8e4db] mb-6 overflow-hidden art-canvas border-l-4 border-white/20">
+                        <img src="s6.jpg" class="w-full h-full object-cover img-zoom opacity-95" onerror="this.onerror=null; this.src='https://images.unsplash.com/photo-1508614999368-9260051292e5?q=80&w=600';">
+                        <div class="details-panel absolute bottom-0 left-0 w-full p-6 bg-[#e8e4db]/95 backdrop-blur-md">
+                            <div class="flex flex-col items-center text-center gap-2 text-[#2C2A26]">
+                                <span class="font-sans text-[10px] uppercase tracking-[0.3em] font-medium mb-1">Canvas Specifications</span>
+                                <div class="text-[11px] font-medium flex gap-3"><span>30x40</span><span class="opacity-30">|</span><span>40x60</span></div>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="text-center">
+                        <h3 class="font-serif text-lg lg:text-xl mb-1 tracking-wide">Metamorphosis</h3>
+                        <p class="font-sans text-[11px] lg:text-[12px] opacity-70 mb-4">$950.00</p>
+                        <button onclick="getCuratorInsight('Metamorphosis', 's6.jpg', 'https://images.unsplash.com/photo-1508614999368-9260051292e5?q=80&w=600')" class="relative z-10 font-sans text-[10px] sm:text-[9px] uppercase tracking-[0.2em] font-bold border border-[#8b8276]/30 px-6 py-3 sm:py-1.5 hover:bg-[#2C2A26] hover:text-white transition-all w-full sm:w-auto">✨ View Insight</button>
+                    </div>
+                </div>
+
+                <!-- ROW 2 -->
+                <div class="group cursor-pointer reveal" style="transition-delay: 0s;">
+                    <div onclick="toggleDetails(this)" class="relative aspect-[3/4] bg-[#e8e4db] mb-6 overflow-hidden art-canvas border-l-4 border-white/20">
+                        <img src="s8.jpg" class="w-full h-full object-cover img-zoom opacity-95" onerror="this.onerror=null; this.src='https://images.unsplash.com/photo-1550684848-fac1c5b4e853?q=80&w=600';">
+                        <div class="details-panel absolute bottom-0 left-0 w-full p-6 bg-[#e8e4db]/95 backdrop-blur-md">
+                            <div class="flex flex-col items-center text-center gap-2 text-[#2C2A26]">
+                                <span class="font-sans text-[10px] uppercase tracking-[0.3em] font-medium mb-1">Canvas Specifications</span>
+                                <div class="text-[11px] font-medium flex gap-3"><span>18x24</span><span class="opacity-30">|</span><span>24x36</span></div>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="text-center">
+                        <h3 class="font-serif text-lg lg:text-xl mb-1 tracking-wide">Night Hunter</h3>
+                        <p class="font-sans text-[11px] lg:text-[12px] opacity-70 mb-4">$1,050.00</p>
+                        <button onclick="getCuratorInsight('Night Hunter', 's8.jpg', 'https://images.unsplash.com/photo-1550684848-fac1c5b4e853?q=80&w=600')" class="relative z-10 font-sans text-[10px] sm:text-[9px] uppercase tracking-[0.2em] font-bold border border-[#8b8276]/30 px-6 py-3 sm:py-1.5 hover:bg-[#2C2A26] hover:text-white transition-all w-full sm:w-auto">✨ View Insight</button>
+                    </div>
+                </div>
+
+                <div class="group cursor-pointer reveal" style="transition-delay: 0.1s;">
+                    <div onclick="toggleDetails(this)" class="relative aspect-[3/4] bg-[#e8e4db] mb-6 overflow-hidden art-canvas border-l-4 border-white/20">
+                        <img src="s9.jpg" class="w-full h-full object-cover img-zoom opacity-95" onerror="this.onerror=null; this.src='https://images.unsplash.com/photo-1544816155-12df9643f363?q=80&w=600';">
+                        <div class="details-panel absolute bottom-0 left-0 w-full p-6 bg-[#e8e4db]/95 backdrop-blur-md">
+                            <div class="flex flex-col items-center text-center gap-2 text-[#2C2A26]">
+                                <span class="font-sans text-[10px] uppercase tracking-[0.3em] font-medium mb-1">Canvas Specifications</span>
+                                <div class="text-[11px] font-medium flex gap-3"><span>24x24</span><span class="opacity-30">|</span><span>36x36</span></div>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="text-center">
+                        <h3 class="font-serif text-lg lg:text-xl mb-1 tracking-wide">Forest Nuthatch</h3>
+                        <p class="font-sans text-[11px] lg:text-[12px] opacity-70 mb-4">$920.00</p>
+                        <button onclick="getCuratorInsight('Forest Nuthatch', 's9.jpg', 'https://images.unsplash.com/photo-1544816155-12df9643f363?q=80&w=600')" class="relative z-10 font-sans text-[10px] sm:text-[9px] uppercase tracking-[0.2em] font-bold border border-[#8b8276]/30 px-6 py-3 sm:py-1.5 hover:bg-[#2C2A26] hover:text-white transition-all w-full sm:w-auto">✨ View Insight</button>
+                    </div>
+                </div>
+
+                <div class="group cursor-pointer reveal" style="transition-delay: 0.2s;">
+                    <div onclick="toggleDetails(this)" class="relative aspect-[3/4] bg-[#e8e4db] mb-6 overflow-hidden art-canvas border-l-4 border-white/20">
+                        <img src="s10.jpg" class="w-full h-full object-cover img-zoom opacity-95" onerror="this.onerror=null; this.src='https://images.unsplash.com/photo-1579783900882-c0d3dad7b119?q=80&w=600';">
+                        <div class="details-panel absolute bottom-0 left-0 w-full p-6 bg-[#e8e4db]/95 backdrop-blur-md">
+                            <div class="flex flex-col items-center text-center gap-2 text-[#2C2A26]">
+                                <span class="font-sans text-[10px] uppercase tracking-[0.3em] font-medium mb-1">Canvas Specifications</span>
+                                <div class="text-[11px] font-medium flex gap-3"><span>18x24</span><span class="opacity-30">|</span><span>24x36</span></div>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="text-center">
+                        <h3 class="font-serif text-lg lg:text-xl mb-1 tracking-wide">The Sparrow</h3>
+                        <p class="font-sans text-[11px] lg:text-[12px] opacity-70 mb-4">$750.00</p>
+                        <button onclick="getCuratorInsight('The Sparrow', 's10.jpg', 'https://images.unsplash.com/photo-1579783900882-c0d3dad7b119?q=80&w=600')" class="relative z-10 font-sans text-[10px] sm:text-[9px] uppercase tracking-[0.2em] font-bold border border-[#8b8276]/30 px-6 py-3 sm:py-1.5 hover:bg-[#2C2A26] hover:text-white transition-all w-full sm:w-auto">✨ View Insight</button>
+                    </div>
+                </div>
+
+                <div class="group cursor-pointer reveal" style="transition-delay: 0.3s;">
+                    <div onclick="toggleDetails(this)" class="relative aspect-[3/4] bg-[#e8e4db] mb-6 overflow-hidden art-canvas border-l-4 border-white/20">
+                        <img src="s11.jpg" class="w-full h-full object-cover img-zoom opacity-95" onerror="this.onerror=null; this.src='https://images.unsplash.com/photo-1579762715118-a6f1d4b934f1?q=80&w=600';">
+                        <div class="details-panel absolute bottom-0 left-0 w-full p-6 bg-[#e8e4db]/95 backdrop-blur-md">
+                            <div class="flex flex-col items-center text-center gap-2 text-[#2C2A26]">
+                                <span class="font-sans text-[10px] uppercase tracking-[0.3em] font-medium mb-1">Canvas Specifications</span>
+                                <div class="text-[11px] font-medium flex gap-3"><span>30x40</span><span class="opacity-30">|</span><span>40x60</span></div>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="text-center">
+                        <h3 class="font-serif text-lg lg:text-xl mb-1 tracking-wide">Coastal Swallow</h3>
+                        <p class="font-sans text-[11px] lg:text-[12px] opacity-70 mb-4">$900.00</p>
+                        <button onclick="getCuratorInsight('Coastal Swallow', 's11.jpg', 'https://images.unsplash.com/photo-1579762715118-a6f1d4b934f1?q=80&w=600')" class="relative z-10 font-sans text-[10px] sm:text-[9px] uppercase tracking-[0.2em] font-bold border border-[#8b8276]/30 px-6 py-3 sm:py-1.5 hover:bg-[#2C2A26] hover:text-white transition-all w-full sm:w-auto">✨ View Insight</button>
+                    </div>
+                </div>
+
+                <!-- ✨ New Artwork Header (Added ID for anchor link) -->
+                <div id="new-artwork" class="col-span-full flex flex-col items-center text-center pt-8 lg:pt-16 pb-2 reveal">
+                    <h2 class="font-serif text-3xl lg:text-4xl text-[#2C2A26] mb-4">New Artwork</h2>
+                    <div class="w-12 h-[1px] bg-[#2C2A26]/20"></div>
+                </div>
+
+                <!-- ROW 3 -->
+                <div class="group cursor-pointer reveal" style="transition-delay: 0s;">
+                    <div onclick="toggleDetails(this)" class="relative aspect-[3/4] bg-[#e8e4db] mb-6 overflow-hidden art-canvas border-l-4 border-white/20">
+                        <img src="s12.jpg" class="w-full h-full object-cover img-zoom opacity-95" onerror="this.onerror=null; this.src='https://images.unsplash.com/photo-1508615039623-a25605d2b022?q=80&w=600';">
+                        <div class="details-panel absolute bottom-0 left-0 w-full p-6 bg-[#e8e4db]/95 backdrop-blur-md">
+                            <div class="flex flex-col items-center text-center gap-2 text-[#2C2A26]">
+                                <span class="font-sans text-[10px] uppercase tracking-[0.3em] font-medium mb-1">Canvas Specifications</span>
+                                <div class="text-[11px] font-medium flex gap-3"><span>18x24</span><span class="opacity-30">|</span><span>24x36</span></div>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="text-center">
+                        <h3 class="font-serif text-lg lg:text-xl mb-1 tracking-wide">Winter Watch</h3>
+                        <p class="font-sans text-[11px] lg:text-[12px] opacity-70 mb-4">$1,350.00</p>
+                        <button onclick="getCuratorInsight('Winter Watch', 's12.jpg', 'https://images.unsplash.com/photo-1508615039623-a25605d2b022?q=80&w=600')" class="relative z-10 font-sans text-[10px] sm:text-[9px] uppercase tracking-[0.2em] font-bold border border-[#8b8276]/30 px-6 py-3 sm:py-1.5 hover:bg-[#2C2A26] hover:text-white transition-all w-full sm:w-auto">✨ View Insight</button>
+                    </div>
+                </div>
+
+                <div class="group cursor-pointer reveal" style="transition-delay: 0.1s;">
+                    <div onclick="toggleDetails(this)" class="relative aspect-[3/4] bg-[#e8e4db] mb-6 overflow-hidden art-canvas border-l-4 border-white/20">
+                        <img src="s1.jpg" class="w-full h-full object-cover img-zoom opacity-95" onerror="this.onerror=null; this.src='https://images.unsplash.com/photo-1549887552-cb1071d3e5ca?q=80&w=600';">
+                        <div class="details-panel absolute bottom-0 left-0 w-full p-6 bg-[#e8e4db]/95 backdrop-blur-md">
+                            <div class="flex flex-col items-center text-center gap-2 text-[#2C2A26]">
+                                <span class="font-sans text-[10px] uppercase tracking-[0.3em] font-medium mb-1">Canvas Specifications</span>
+                                <div class="text-[11px] font-medium flex gap-3"><span>24x24</span><span class="opacity-30">|</span><span>36x36</span></div>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="text-center">
+                        <h3 class="font-serif text-lg lg:text-xl mb-1 tracking-wide">Golden Hour</h3>
+                        <p class="font-sans text-[11px] lg:text-[12px] opacity-70 mb-4">$880.00</p>
+                        <button onclick="getCuratorInsight('Golden Hour', 's1.jpg', 'https://images.unsplash.com/photo-1549887552-cb1071d3e5ca?q=80&w=600')" class="relative z-10 font-sans text-[10px] sm:text-[9px] uppercase tracking-[0.2em] font-bold border border-[#8b8276]/30 px-6 py-3 sm:py-1.5 hover:bg-[#2C2A26] hover:text-white transition-all w-full sm:w-auto">✨ View Insight</button>
+                    </div>
+                </div>
+
+                <div class="group cursor-pointer reveal" style="transition-delay: 0.2s;">
+                    <div onclick="toggleDetails(this)" class="relative aspect-[3/4] bg-[#e8e4db] mb-6 overflow-hidden art-canvas border-l-4 border-white/20">
+                        <img src="s2.jpg" class="w-full h-full object-cover img-zoom opacity-95" onerror="this.onerror=null; this.src='https://images.unsplash.com/photo-1501472312651-726afe119ff1?q=80&w=600';">
+                        <div class="details-panel absolute bottom-0 left-0 w-full p-6 bg-[#e8e4db]/95 backdrop-blur-md">
+                            <div class="flex flex-col items-center text-center gap-2 text-[#2C2A26]">
+                                <span class="font-sans text-[10px] uppercase tracking-[0.3em] font-medium mb-1">Canvas Specifications</span>
+                                <div class="text-[11px] font-medium flex gap-3"><span>18x24</span><span class="opacity-30">|</span><span>24x36</span></div>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="text-center">
+                        <h3 class="font-serif text-lg lg:text-xl mb-1 tracking-wide">Silent Flight</h3>
+                        <p class="font-sans text-[11px] lg:text-[12px] opacity-70 mb-4">$1,150.00</p>
+                        <button onclick="getCuratorInsight('Silent Flight', 's2.jpg', 'https://images.unsplash.com/photo-1501472312651-726afe119ff1?q=80&w=600')" class="relative z-10 font-sans text-[10px] sm:text-[9px] uppercase tracking-[0.2em] font-bold border border-[#8b8276]/30 px-6 py-3 sm:py-1.5 hover:bg-[#2C2A26] hover:text-white transition-all w-full sm:w-auto">✨ View Insight</button>
+                    </div>
+                </div>
+
+                <div class="group cursor-pointer reveal" style="transition-delay: 0.3s;">
+                    <div onclick="toggleDetails(this)" class="relative aspect-[3/4] bg-[#e8e4db] mb-6 overflow-hidden art-canvas border-l-4 border-white/20">
+                        <img src="s13.jpg" class="w-full h-full object-cover img-zoom opacity-95" onerror="this.onerror=null; this.src='https://images.unsplash.com/photo-1508614589041-895b88991e3e?q=80&w=600';">
+                        <div class="details-panel absolute bottom-0 left-0 w-full p-6 bg-[#e8e4db]/95 backdrop-blur-md">
+                            <div class="flex flex-col items-center text-center gap-2 text-[#2C2A26]">
+                                <span class="font-sans text-[10px] uppercase tracking-[0.3em] font-medium mb-1">Canvas Specifications</span>
+                                <div class="text-[11px] font-medium flex gap-3"><span>30x40</span><span class="opacity-30">|</span><span>40x60</span></div>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="text-center">
+                        <h3 class="font-serif text-lg lg:text-xl mb-1 tracking-wide">Midnight Bloom</h3>
+                        <p class="font-sans text-[11px] lg:text-[12px] opacity-70 mb-4">$980.00</p>
+                        <button onclick="getCuratorInsight('Midnight Bloom', 's13.jpg', 'https://images.unsplash.com/photo-1508614589041-895b88991e3e?q=80&w=600')" class="relative z-10 font-sans text-[10px] sm:text-[9px] uppercase tracking-[0.2em] font-bold border border-[#8b8276]/30 px-6 py-3 sm:py-1.5 hover:bg-[#2C2A26] hover:text-white transition-all w-full sm:w-auto">✨ View Insight</button>
+                    </div>
+                </div>
+
+            </div>
+        </section>
+
+        <!-- ✨ Section: Client Feedback / Collector Reviews -->
+        <section class="w-full py-12 lg:py-16 bg-[#e8e4db]/30 border-t border-[#2C2A26]/5">
+            <div class="max-w-7xl mx-auto px-6 lg:px-12">
+                <div class="flex flex-col items-center text-center mb-8 lg:mb-10 reveal">
+                    <p class="font-sans text-[9px] tracking-[0.3em] uppercase mb-3 font-medium text-[#8b8276]">Words from Collectors</p>
+                    <h2 class="font-serif text-2xl lg:text-3xl text-[#2C2A26] mb-4">Client Feedback</h2>
+                    <div class="w-10 h-[1px] bg-[#2C2A26]/20"></div>
+                </div>
+
+                <div class="grid grid-cols-1 md:grid-cols-3 gap-8 lg:gap-10 text-[#2C2A26]">
+                    <div class="flex flex-col items-center text-center reveal">
+                        <div class="flex gap-1 mb-3 text-[#2C2A26]">
+                            <i class="ph-fill ph-star text-base"></i>
+                            <i class="ph-fill ph-star text-base"></i>
+                            <i class="ph-fill ph-star text-base"></i>
+                            <i class="ph-fill ph-star text-base"></i>
+                            <i class="ph-fill ph-star text-base"></i>
+                        </div>
+                        <p class="font-serif text-base lg:text-lg italic leading-relaxed mb-4 opacity-90">"The 'Metamorphosis' piece completely transformed my living space. The texture and depth are mesmerizing in person. A true masterpiece."</p>
+                        <span class="font-sans text-[9px] uppercase tracking-[0.2em] font-medium text-[#8b8276]">— Elena R., New York</span>
+                    </div>
+
+                    <div class="flex flex-col items-center text-center reveal" style="transition-delay: 0.1s;">
+                        <div class="flex gap-1 mb-3 text-[#2C2A26]">
+                            <i class="ph-fill ph-star text-base"></i>
+                            <i class="ph-fill ph-star text-base"></i>
+                            <i class="ph-fill ph-star text-base"></i>
+                            <i class="ph-fill ph-star text-base"></i>
+                            <i class="ph-fill ph-star text-base"></i>
+                        </div>
+                        <p class="font-serif text-base lg:text-lg italic leading-relaxed mb-4 opacity-90">"I commissioned a custom piece and the process was beautifully collaborative. The final artwork speaks directly to the soul."</p>
+                        <span class="font-sans text-[9px] uppercase tracking-[0.2em] font-medium text-[#8b8276]">— Marcus T., London</span>
+                    </div>
+
+                    <div class="flex flex-col items-center text-center reveal" style="transition-delay: 0.2s;">
+                        <div class="flex gap-1 mb-3 text-[#2C2A26]">
+                            <i class="ph-fill ph-star text-base"></i>
+                            <i class="ph-fill ph-star text-base"></i>
+                            <i class="ph-fill ph-star text-base"></i>
+                            <i class="ph-fill ph-star text-base"></i>
+                            <i class="ph-fill ph-star text-base"></i>
+                        </div>
+                        <p class="font-serif text-base lg:text-lg italic leading-relaxed mb-4 opacity-90">"There is a haunting elegance to the 'Night Hunter' painting. The packaging was immaculate, and it arrived in perfect condition."</p>
+                        <span class="font-sans text-[9px] uppercase tracking-[0.2em] font-medium text-[#8b8276]">— Sophia L., Paris</span>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Section 5: The Studio (Philosophy) -->
+        <section id="the-studio" class="w-full bg-[#FAF9F6]">
+            <div class="flex flex-col lg:flex-row w-full h-auto min-h-[60vh] lg:min-h-[600px] reveal">
+                <div class="w-full lg:w-1/2 h-[45vh] lg:h-auto overflow-hidden bg-[#e8e4db]">
+                    <!-- Using s3.jpg for studio -->
+                    <img src="s3.jpg" alt="Artisan Studio" class="w-full h-full object-cover img-zoom grayscale-[30%]" onerror="this.onerror=null; this.src='https://images.unsplash.com/photo-1616486029423-aaa4789e8c9a?q=80&w=1200&auto=format&fit=crop';">
+                </div>
+                
+                <!-- ✨ Fixed Padding and Max Width for better text wrapping -->
+                <div class="w-full lg:w-1/2 bg-[#e8e4db]/40 flex flex-col justify-center px-8 lg:px-12 xl:px-20 py-16 lg:py-16 text-[#2C2A26]">
+                    <p class="font-sans text-[9px] lg:text-[10px] tracking-[0.2em] uppercase mb-6 lg:mb-8 font-medium text-[#8b8276]">The Studio</p>
+                    <h2 class="font-serif text-4xl lg:text-6xl mb-6 lg:mb-8 leading-[1.1]">Rooted in Earth.<br>Shaped by Hand.</h2>
+                    <div id="philosophyContent" class="max-w-xl">
+                        <p class="text-[18px] lg:text-[20px] font-light leading-[1.8] mb-6 italic text-[#5a564e]">
+                            Every brushstroke carries intention. I source the finest pigments and canvas to create pieces that are entirely unique, pouring raw emotion into every composition.
+                        </p>
+                        <!-- ✨ Inline Button Integration -->
+                        <p class="text-[18px] lg:text-[20px] font-light leading-[1.8] italic text-[#5a564e]">
+                            My artistic philosophy is simple: surround yourself with images that hold profound meaning, challenge the viewer, and grow more beautiful with time.
+                            <a href="#" class="font-sans inline-block text-[10px] uppercase tracking-[0.1em] font-medium border-b border-[#2c2a26] hover:text-[#8b8276] hover:border-[#8b8276] transition-colors ml-2 not-italic relative -top-[2px]">Read The Full Story</a>
+                        </p>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- ✨ Footer with Legal Links -->
+        <footer class="w-full bg-[#FAF9F6] py-16 text-center border-t border-[#2C2A26]/5 text-[#2C2A26] flex flex-col items-center gap-6">
+             <p class="font-sans text-[9px] uppercase tracking-[0.2em] text-[#8b8276]">
+                &copy; 2026 Sentio Studio. All Rights Reserved.
+             </p>
+             <div class="flex items-center justify-center gap-8 font-sans text-[9px] uppercase tracking-[0.2em] text-[#8b8276] font-medium">
+                 <button onclick="openPrivacyModal()" class="hover:text-[#2c2a26] transition-colors">Privacy Policy</button>
+                 <button onclick="openTermsModal()" class="hover:text-[#2c2a26] transition-colors">Terms & Conditions</button>
+             </div>
+        </footer>
+
+    </div> 
+
+    <!-- Mobile Menu Overlay -->
+    <div id="mobileMenu" class="fixed inset-0 bg-[#FAF9F6] z-[130] hidden flex-col items-center justify-center p-10 text-center text-[#2C2A26]">
+        <button id="closeMenuBtn" class="font-sans absolute top-8 left-6 text-[#2C2A26] p-4"><i class="ph ph-x text-3xl"></i></button>
+        <div class="font-sans flex flex-col gap-10 text-[14px] uppercase tracking-[0.3em] font-medium">
+            <a href="#" class="hover:opacity-60 mobile-nav-link">Home</a>
+            <a href="#featured-works" class="hover:opacity-60 mobile-nav-link">Gallery</a>
+            <a href="#the-studio" class="hover:opacity-60 mobile-nav-link">Story</a>
+        </div>
+    </div>
+
+    <!-- ✨ Insight Modal Overlay -->
+    <div id="insightModal" class="modal-hidden fixed inset-0 z-[200] flex items-center justify-center bg-[#2C2A26]/80 backdrop-blur-sm p-4 lg:p-6 text-[#2C2A26]">
+        <div class="bg-[#FAF9F6] w-full max-w-4xl max-h-[90vh] overflow-y-auto p-6 lg:p-12 shadow-2xl relative">
+            <button onclick="closeInsightModal()" class="absolute top-4 right-4 sm:top-6 sm:right-6 hover:opacity-50 font-sans p-2"><i class="ph ph-x text-2xl sm:text-3xl"></i></button>
+            
+            <div id="modalContent" class="py-4">
+                <h3 id="modalTitle" class="font-serif text-3xl lg:text-4xl mb-10 text-center lowercase">Curator's note</h3>
+                
+                <div class="mb-12 lg:mb-16">
+                    <p class="font-sans text-[10px] uppercase tracking-[0.2em] text-[#8b8276] text-center mb-10">Available Canvas Dimensions</p>
+                    
+                    <div class="flex items-end justify-center gap-4 md:gap-12 lg:gap-16 max-w-3xl mx-auto pb-4">
+                        <div class="flex flex-col items-center shrink-0">
+                            <div class="relative w-16 md:w-24 lg:w-32 aspect-[3/4] bg-[#e8e4db] canvas-shadow border-l-2 border-white/20 overflow-hidden">
+                                <img id="smallPreviewImg" src="" class="w-full h-full object-cover grayscale-[10%] object-top">
+                            </div>
+                            <span class="font-sans text-[8px] md:text-[10px] mt-4 md:mt-6 tracking-[0.1em] text-[#8b8276]">18 x 24"</span>
+                        </div>
+                        <div class="flex flex-col items-center shrink-0">
+                            <div class="relative w-20 md:w-32 lg:w-44 aspect-[3/4] bg-[#e8e4db] canvas-shadow border-l-4 border-white/20 overflow-hidden">
+                                <img id="mediumPreviewImg" src="" class="w-full h-full object-cover object-top">
+                            </div>
+                            <span class="font-sans text-[9px] md:text-[11px] mt-4 md:mt-6 font-medium tracking-[0.1em]">24 x 36"</span>
+                        </div>
+                        <div class="flex flex-col items-center shrink-0">
+                            <div class="relative w-24 md:w-40 lg:w-56 aspect-[3/4] bg-[#e8e4db] canvas-shadow border-l-[6px] border-white/20 overflow-hidden">
+                                <img id="largePreviewImg" src="" class="w-full h-full object-cover object-top">
+                            </div>
+                            <span class="font-sans text-[8px] md:text-[10px] mt-4 md:mt-6 tracking-[0.1em] text-[#8b8276]">30 x 40"</span>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="w-full h-[1px] bg-[#2C2A26]/5 mb-10 lg:mb-16 max-w-xl mx-auto"></div>
+
+                <div class="max-w-xl mx-auto px-2 text-center">
+                    <p class="font-sans text-[10px] uppercase tracking-[0.2em] text-[#8b8276] mb-6">Curator's Perspective</p>
+                    <div id="modalText" class="font-serif text-base lg:text-xl leading-relaxed italic"></div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Contact Studio Modal Overlay -->
+    <div id="contactModal" class="modal-hidden fixed inset-0 z-[210] flex items-center justify-center bg-[#2C2A26]/80 backdrop-blur-sm p-4 lg:p-6 text-[#2C2A26]">
+        <div class="bg-[#FAF9F6] w-full max-w-2xl max-h-[90vh] overflow-y-auto p-8 lg:p-12 shadow-2xl relative">
+            <button onclick="closeContactModal()" class="absolute top-4 right-4 sm:top-6 sm:right-6 hover:opacity-50 font-sans p-2"><i class="ph ph-x text-2xl sm:text-3xl"></i></button>
+            
+            <div class="py-4">
+                <h3 class="font-serif text-3xl lg:text-4xl mb-2 text-center lowercase">Contact the Studio</h3>
+                <p class="font-sans text-[10px] uppercase tracking-[0.2em] text-[#8b8276] text-center mb-12">General Enquiries & Private Commisions</p>
+                
+                <form id="studioContactForm" class="space-y-8 max-w-md mx-auto">
+                    <div>
+                        <label class="font-sans text-[9px] uppercase tracking-widest text-[#8b8276] block mb-1">Full Name</label>
+                        <input id="contactName" type="text" placeholder="Your Name" class="input-elegant" required>
+                    </div>
+                    <div>
+                        <label class="font-sans text-[9px] uppercase tracking-widest text-[#8b8276] block mb-1">Address / Location</label>
+                        <input id="contactAddress" type="text" placeholder="Shipping Address or City" class="input-elegant" required>
+                    </div>
+                    <div>
+                        <label class="font-sans text-[9px] uppercase tracking-widest text-[#8b8276] block mb-1">Your Message</label>
+                        <textarea id="contactMessage" rows="4" placeholder="How can we help you?" class="input-elegant resize-none" required></textarea>
+                    </div>
+                    
+                    <div class="flex flex-col items-start opacity-70">
+                        <label class="file-upload-elegant pointer-events-none">
+                            <i class="ph ph-paperclip text-lg"></i>
+                            <span>You can attach reference photos in the email app that opens.</span>
+                        </label>
+                    </div>
+
+                    <div class="pt-6">
+                        <button type="submit" class="w-full bg-[#2C2A26] text-white py-4 font-sans text-[11px] uppercase tracking-[0.2em] font-medium hover:bg-black transition-colors">
+                            Send Enquiry
+                        </button>
+                    </div>
+                </form>
+
+                <!-- Email Provider Routing View -->
+                <div id="emailProviderSelection" class="hidden flex-col items-center text-center py-2">
+                    <h4 class="font-serif text-2xl mb-4 text-[#2C2A26]">Choose your provider</h4>
+                    <p class="font-sans text-[10px] text-[#8b8276] mb-8 max-w-xs leading-relaxed">Select your preferred email service. You can attach your reference photos directly in the email before sending.</p>
+                    
+                    <div class="flex flex-col w-full max-w-xs gap-3">
+                        <a id="btnGmail" href="#" target="_blank" class="border border-[#2C2A26]/20 py-3.5 font-sans text-[11px] uppercase tracking-widest hover:border-[#2C2A26] transition-colors flex items-center justify-center gap-3 text-[#2C2A26]">
+                            <i class="ph ph-google-logo text-lg"></i> Gmail
+                        </a>
+                        <a id="btnOutlook" href="#" target="_blank" class="border border-[#2C2A26]/20 py-3.5 font-sans text-[11px] uppercase tracking-widest hover:border-[#2C2A26] transition-colors flex items-center justify-center gap-3 text-[#2C2A26]">
+                            <i class="ph ph-windows-logo text-lg"></i> Outlook
+                        </a>
+                        <a id="btnYahoo" href="#" target="_blank" class="border border-[#2C2A26]/20 py-3.5 font-sans text-[11px] uppercase tracking-widest hover:border-[#2C2A26] transition-colors flex items-center justify-center gap-3 text-[#2C2A26]">
+                            <i class="ph ph-envelope-simple text-lg"></i> Yahoo Mail
+                        </a>
+                        <a id="btnDefault" href="#" class="bg-[#2C2A26] text-[#FAF9F6] py-3.5 font-sans text-[11px] uppercase tracking-widest hover:bg-black transition-colors flex items-center justify-center gap-3 mt-4">
+                            <i class="ph ph-device-mobile text-lg"></i> Default Mail App
+                        </a>
+                    </div>
+                    
+                    <button type="button" onclick="resetContactForm()" class="mt-8 font-sans text-[9px] uppercase tracking-[0.2em] text-[#8b8276] hover:text-[#2C2A26] transition-colors border-b border-transparent hover:border-[#2C2A26] pb-0.5 p-2">
+                        &larr; Back to form
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- ✨ Privacy Policy Modal Overlay -->
+    <div id="privacyModal" class="modal-hidden fixed inset-0 z-[210] flex items-center justify-center bg-[#2C2A26]/80 backdrop-blur-sm p-4 lg:p-6 text-[#2C2A26]">
+        <div class="bg-[#FAF9F6] w-full max-w-3xl max-h-[90vh] overflow-y-auto p-8 lg:p-12 shadow-2xl relative">
+            <button onclick="closePrivacyModal()" class="absolute top-4 right-4 sm:top-6 sm:right-6 hover:opacity-50 font-sans p-2"><i class="ph ph-x text-2xl sm:text-3xl"></i></button>
+            
+            <div class="py-4">
+                <h3 class="font-serif text-3xl lg:text-4xl mb-12 text-center lowercase">Privacy Policy</h3>
+                
+                <div class="font-sans text-sm leading-relaxed text-[#5a564e] space-y-4 max-w-2xl mx-auto">
+                    <p>This is the privacy notice of SENTIO Fine Art (‘we’, ‘our’, or ‘us’).</p>
+                    <p>We are a company registered in England, UK.</p>
+                    
+                    <h4 class="font-serif text-xl text-[#2c2a26] mt-8 mb-2">Introduction</h4>
+                    <p>This notice describes how we collect, store, transfer and use personal data. It tells you about your privacy rights and how the law protects you.</p>
+                    <p>In the context of the law and this notice, ‘personal data’ is information that clearly identifies you as an individual or which could be used to identify you if combined with other information. Acting in any way on personal data is referred to as ‘processing’.</p>
+                    <p>Except as set out below, we do not share, or sell, or disclose to a third party, any information collected through our website.</p>
+                    
+                    <h4 class="font-serif text-xl text-[#2c2a26] mt-8 mb-2">Personal data we process</h4>
+                    <p><strong>How we obtain personal data:</strong> The information we process about you includes information you have directly provided to us, that we gather from third party databases and service providers, and as a result of monitoring how you use our website or our services.</p>
+                    
+                    <p><strong>Types of personal data we collect directly:</strong> When you use our website, our services or buy from us, [for example, when you create an account on our website,] we ask you to provide personal data. This can be categorised into the following groups:</p>
+                    <ul class="list-disc pl-5 space-y-1">
+                        <li>personal identifiers, such as your first and last names, your title and your date of birth</li>
+                        <li>contact information, such as your email address, your telephone number and your postal addresses for billing, delivery and communication</li>
+                        <li>account information, including your username and password</li>
+                        <li>payment information, such as a debit or credit card number and expiry date and bank account details</li>
+                        <li>records of communication between us including messages sent through our website, email messages and telephone conversations</li>
+                        <li>marketing preferences that tell us what types of marketing you would like to receive</li>
+                    </ul>
+
+                    <p class="mt-4"><strong>Types of personal data we collect from third parties:</strong> We confirm some of the information you provide to us directly using data from other sources. We also add to the information we hold about you, sometimes to remove the need for you to provide it to us and sometimes in order to be able to assess the quality of the services you offer. The additional information we collect can be categorised as follows:</p>
+                    <ul class="list-disc pl-5 space-y-1">
+                        <li>information that confirms your identity</li>
+                        <li>business information, including your business trading name and address, your company number (if incorporated), and your VAT number (if registered)</li>
+                        <li>information that confirms your contact information</li>
+                        <li>reviews and feedback about your business on other websites through which you sell your services</li>
+                        <li>unsolicited complaints by other users</li>
+                    </ul>
+
+                    <p class="mt-4"><strong>Types of personal data we collect from your use of our services:</strong> By using our website and our services, we process:</p>
+                    <ul class="list-disc pl-5 space-y-1">
+                        <li>your username and password and other information used to access our website and our services</li>
+                        <li>information you contribute to our community, including reviews</li>
+                        <li>your replies to polls and surveys</li>
+                        <li>technical information about the hardware and the software you use to access our website and use our services, including your Internet Protocol (IP) address, your browser type and version and your device’s operating system</li>
+                        <li>usage information, including the frequency you use our services, the pages of our website that you visit, whether you receive messages from us and whether you reply to those messages</li>
+                        <li>transaction information that includes the details of the products services you have bought from us and payments made to us for those services</li>
+                        <li>your preferences to receive marketing from us; how you wish to communicate with us; and responses and actions in relation to your use of our services.</li>
+                    </ul>
+
+                    <p class="mt-4"><strong>Our use of aggregated information:</strong> We may aggregate anonymous information such as statistical or demographic data for any purpose. Anonymous information is that which does not identify you as an individual. Aggregated information may be derived from your personal data but is not considered as such in law because it does not reveal your identity. For example, we may aggregate usage information to assess whether a feature of our website is useful. However, if we combine or connect aggregated information with your personal data so that it can identify you in any way, we treat the combined information as personal data, and it will be used in accordance with this privacy notice.</p>
+                    
+                    <p><strong>Special personal data:</strong> Special personal data is data about your race or ethnicity, religious or philosophical beliefs, sex life, sexual orientation, political opinions, trade union membership, information about your health and genetic and biometric data.</p>
+                    <p><strong>If you do not provide personal data we need:</strong> Where we need to collect personal data by law, or under the terms of a contract we have with you, and you fail to provide that data when requested, we may not be able to perform that contract. In that case, we may have to stop providing a service to you. If so, we will notify you of this at the time.</p>
+
+                    <h4 class="font-serif text-xl text-[#2c2a26] mt-8 mb-2">The basis on which we process information about you</h4>
+                    <p>The law requires us to determine under which of six defined bases we process different categories of your personal data, and to notify you of the basis for each category. If a basis on which we process your personal data is no longer relevant then we shall immediately stop processing your data. If the basis changes then if required by law we shall notify you of the change and of any new basis under which we have determined that we can continue to process your information.</p>
+                    
+                    <p><strong>Information we process because we have a contractual obligation with you:</strong> When you create an account on our website, buy a product or service from us, or otherwise agree to our terms and conditions, a contract is formed between you and us. In order to carry out our obligations under that contract, we must process the information you give us. Some of this information may be personal data. We may use it in order to: verify your identity for security purposes when you use our services; sell products to you; provide you with our services; provide you with suggestions and advice on products, services and how to obtain the most from using our website.</p>
+                    <p>We process this information on the basis there is a contract between us, or that you have requested we use the information before we enter into a legal contract. We shall continue to process this information until the contract between us ends or is terminated by either party under the terms of the contract.</p>
+
+                    <p><strong>Information we process with your consent:</strong> Through certain actions when otherwise there is no contractual relationship between us, such as when you browse our website or ask us to provide you more information about our business, including our products and services, you provide your consent to us to process information that may be personal data. Wherever possible, we aim to obtain your explicit consent to process this information, for example, we ask you to agree to our use of non-essential cookies when you access our website.</p>
+                    <p>If you have given us explicit permission to do so, we may from time to time pass your name and contact information to selected associates whom we consider may provide services or products you would find useful. We continue to process your information on this basis until you withdraw your consent or it can be reasonably assumed that your consent no longer exists. You may withdraw your consent at any time by instructing us at Info@sentiofineart.co.uk. However, if you do so, you may not be able to use our website or our services further.</p>
+                    <p>We aim to obtain and keep your consent to process your information. However, while we take your consent into account in decisions about whether or not to process your personal data, the withdrawal of your consent does not necessarily prevent us from continuing to process it. The law may allow us to continue to process your personal data, provided that there is another basis on which we may do so. For example, we may have a legal obligation to do so.</p>
+
+                    <p><strong>Information we process for the purposes of legitimate interests:</strong> We may process information on the basis there is a legitimate interest, either to you or to us, in doing so. Where we process your information on this basis, we do after having given careful consideration to: whether the same objective could be achieved through other means; whether processing (or not processing) might cause you harm; whether you would expect us to process your data, and whether you would, in the round, consider it reasonable to do so.</p>
+                    <p>For example, we may process your data on this basis for the purposes of: improving our services; record-keeping for the proper and necessary administration of our organisational; responding to unsolicited communication from you to which we believe you would expect a response; preventing fraudulent use of our services; exercising our legal rights, including to detect and prevent fraud and to protect our intellectual property; insuring against or obtaining professional advice that is required to manage organisational risk; protecting your interests where we believe we have a duty to do so.</p>
+                    
+                    <p><strong>Information we process because we have a legal obligation:</strong> Sometimes, we must process your information in order to comply with a statutory obligation. For example, we may be required to give information to legal authorities if they so request or if they have the proper authorisation such as a search warrant or court order. This may include your personal data.</p>
+                    
+                    <p><strong>Information we process to protect vital interests:</strong> In situations where processing personal information is necessary to protect someone’s life, where consent is unable to be given and where other lawful bases are not appropriate, we may process personal information on the basis of vital interests.</p>
+
+                    <h4 class="font-serif text-xl text-[#2c2a26] mt-8 mb-2">How and when we process your personal data</h4>
+                    <p><strong>Your personal data is not shared:</strong> We do not share or disclose to a third party, any information collected through our website.</p>
+                    
+                    <p><strong>Information you provide:</strong> Our website allows you to post information with a view to that information being read, copied, downloaded, or used by other people. For example, when you leave a review or post a message on our website, we reasonably assume that you consent for the message to be seen by others. We may include your username with your message, and your message may contain information that is personal data.</p>
+                    <p>Other examples include: tagging an image; clicking on an icon next to another visitor’s message to convey your agreement, disagreement or thanks. In posting personal data, it is up to you to satisfy yourself about the privacy level of every person who might use it. We do not specifically use this information except to allow it to be displayed or shared. We do store it, and we reserve a right to use it in the future in any way we decide. Once your information enters the public domain, we have no control over what any individual third party may do with it. We accept no responsibility for their actions at any time.</p>
+                    <p>Provided your request is reasonable and there is no legal basis for us to retain it, then at our discretion, we may agree to your request to delete personal data that you have posted. You can make a request by contacting us.</p>
+                    
+                    <p><strong>Job application and employment:</strong> If you send us information in connection with a job application, we may keep it for up to three years in case we decide to contact you at a later date. If we employ you, we collect information about you and your work from time to time throughout the period of your employment. This information will be used only for purposes directly relevant to your employment. After your employment has ended, we will keep your file for six years before destroying or deleting it.</p>
+                    
+                    <p><strong>Information obtained from third parties:</strong> Although we do not disclose your personal data to any third party (except as set out in this notice), we sometimes receive data that is indirectly made up from your personal data from third parties whose services we use. No such information is personally identifiable to you.</p>
+
+                    <p><strong>Third-party advertising on our website:</strong> Third parties may advertise on our website. In doing so, those parties, their agents or other companies working for them may use technology that automatically collects information about you when their advertisement is displayed on our website. They may also use other technology such as cookies or JavaScript to personalise the content and to measure the performance of their adverts. We do not have control over these technologies or the data that these parties obtain. Accordingly, this privacy notice does not cover the information practices of these third parties.</p>
+
+                    <p><strong>Credit reference:</strong> To assist in combating fraud, we share information with credit reference agencies, so far as it relates to clients or customers who instruct their credit card issuer to cancel payment to us without having first provided an acceptable reason to us and given us the opportunity to refund their money.</p>
+
+                    <p><strong>Disputes between users:</strong> In the event of a dispute between you and another user, provided that you consent, we may share your basic personal data, business information and contact information with the other user. At our discretion, we may share other information to enable the dispute to be resolved through litigation or alternative dispute resolution methods.</p>
+
+                    <p><strong>Service providers and business partners:</strong> We may share your personal data with businesses that provide services to us, or with business partners. As examples: we may pass your payment information to our payment service provider to take payments from you; we may use fraud prevention agencies and credit reference agencies to verify your identity and we may pass your information to those agencies if we strongly suspect fraud on our website; we may pass your contact information to advertising agencies to use to promote our services to you.</p>
+
+                    <p><strong>Referral partners:</strong> This is information given to us by you in your capacity as an affiliate of us or as a referral partner. It allows us to recognise visitors that you have referred to us, and to credit you commission due for such referrals. It also includes information that allows us to transfer commission to you. The information is not used for any other purpose. We undertake to preserve the confidentiality of the information and the terms of our relationship. We expect any affiliate or partner to agree to reciprocate this policy.</p>
+
+                    <h4 class="font-serif text-xl text-[#2c2a26] mt-8 mb-2">Use of information we collect through automated systems</h4>
+                    <p><strong>Cookies:</strong> Cookies are small text files that are placed on your computer’s hard drive by your web browser when you visit a website that uses them. They allow information gathered on one web page to be stored until it is needed for use at a later date. They are commonly used to provide you with a personalised experience while you browse a website, for example, allowing your preferences to be remembered.</p>
+                    <p>They can also provide core functionality such as security, network management, and accessibility; record how you interact with the website so that the owner can understand how to improve the experience of other visitors, and serve you advertisements that are relevant to your browsing history. Some cookies may last for a defined period of time, such as one visit (known as a session), one day or until you close your browser. Others last indefinitely until you delete them.</p>
+                    <p>Your web browser should allow you to delete any cookie you choose. It should also allow you to prevent or limit their use. Your web browser may support a plug-in or add-on that helps you manage which cookies you wish to allow to operate. The law requires you to give explicit consent for use of any cookies that are not strictly necessary for the operation of a website.</p>
+                    <p>When you first visit our website, we ask you whether you wish us to use cookies. If you choose not to accept them, we shall not use them for your visit except to record that you have not consented to their use for any other purpose. If you choose not to use cookies or you prevent their use through your browser settings, you may not be able to use all the functionality of our website.</p>
+                    <p>We use cookies in the following ways: to track how you use our website; to record whether you have seen specific messages we display on our website; to keep you signed in to our website; to record your answers to surveys and questionnaires on our site while you complete them; to record the conversation thread during a live chat with our support team.</p>
+
+                    <p><strong>Personal identifiers from your browsing activity:</strong> Requests by your web browser to our servers for web pages and other content on our website are recorded. We record information such as your geographical location, your Internet service provider and your IP address. We also record information about the software you are using to browse our website, such as the type of computer or device and the screen resolution. We use this information in aggregate to assess the popularity of the web pages on our website and how we perform in providing content to you. If combined with other information we know about you from previous visits, the data possibly could be used to identify you personally, even if you are not signed in to our website.</p>
+
+                    <p><strong>Re-marketing:</strong> Re-marketing involves placing a ‘tracking technology’ such as a cookie, a ‘web beacon’ (also known as an ‘action tag’ or a ‘single-pixel GIF’) to track which pages you visit and to serve you relevant adverts for our services when you visit some other website. The benefit of re-marketing technology is that we can provide you with more useful and relevant adverts, and not show you ones repeatedly that you may have already seen. We may use third-party advertising services to provide us with re-marketing services from time to time. If you have consented to our use of such tracking technologies, you may see advertisements for our products and services on other websites. We do not provide your personal data to advertisers or third-party re-marketing service providers. However, if you are already a member of a website whose affiliated business provides such services, that affiliated business may learn of your preferences in relation to your use of our website.</p>
+
+                    <h4 class="font-serif text-xl text-[#2c2a26] mt-8 mb-2">Other matters</h4>
+                    <p><strong>Your rights:</strong> The law requires us to tell you about your rights and our obligations to you in regard to the processing and control of your personal data. We do this now, by requesting that you read the information provided at http://www.knowyourprivacyrights.org</p>
+                    
+                    <p><strong>Use of our services by children:</strong> We do not sell products or provide services for purchase by children, nor do we market to children. Certain areas of our website are designed for use by children over [15] years of age. These areas include [description or name or areas designed for children. If you are under 18, you may use our website only with consent from a parent or guardian. We collect data about all users and visitors to these areas regardless of age, and we anticipate that some of those users and visitors will be children.</p>
+
+                    <p><strong>Encryption of data sent between us:</strong> We use Secure Sockets Layer (SSL) certificates to verify our identity to your browser and to encrypt any data you give us. Whenever information is transferred between us, you can check that it is done so using SSL by looking for a closed padlock symbol or other trust marks in your browser’s URL bar or toolbar.</p>
+
+                    <p><strong>Delivery of services using third party communication software:</strong> With your consent, we may communicate using software provided by a third party such as Facebook (WhatsApp), Apple (Facetime), Microsoft (Skype) or Zoom Video Communications (Zoom). Such methods of communication should secure your personal data using encryption and other technologies. The providers of such software should comply with all applicable privacy laws, rules, and regulations, including the GDPR. If you have any concerns about using a particular software for communication, please tell us.</p>
+
+                    <p><strong>Data may be processed outside the UK:</strong> Our websites are hosted in the UK. We may also use outsourced services in countries outside the UK from time to time in other aspects of our business. Accordingly, data obtained within the UK or any other country could be processed outside the UK. We use the following safeguards with respect to data transferred outside the UK: the processor is within the same corporate group as our business or organisation and abides by the same binding corporate rules regarding data processing; the data protection clauses in our contracts with data processors include transfer clauses written by or approved by a supervisory authority.</p>
+
+                    <p><strong>Control over your own information:</strong> It is important that the personal data we hold about you is accurate and up to date. Please inform us if your personal data changes. When we receive any request to access, edit or delete personal data we first take reasonable steps to verify your identity before granting you access or otherwise taking any action. This is important to safeguard your information. Please be aware that we are not obliged by law to provide you with all personal data we hold about you, and that if we do provide you with information, the law allows us to charge for such provision if doing so incurs costs for us. After receiving your request, we will tell you when we expect to provide you with the information, and whether we require any fee for providing it to you. If you wish us to remove personally identifiable information from our website, you should contact us to make your request. This may limit the service we can provide to you. We remind you that we are not obliged by law to delete your personal data or to stop processing it simply because you do not consent to us doing so. While having your consent is an important consideration as to whether to process it, if there is another legitimate basis on which we may process it, we may do so on that basis.</p>
+
+                    <p><strong>Communicating with us:</strong> When you contact us, whether by telephone, through our website or by email, we collect the data you have given to us in order to reply with the information you need. We record your request and our reply in order to increase the efficiency of our organisation. We may keep personally identifiable information associated with your messages, such as your name and email address so as to be able to track our communications with you to provide a high-quality service.</p>
+
+                    <p><strong>Complaining:</strong> If you are not happy with our privacy policy, or if you have any complaints, then you should tell us. When we receive a complaint, we record the information you have given to us on the basis of consent. We use that information to resolve your complaint. We aim to investigate all complaints relating to user-generated content. However, we may not be able to do so as soon as a complaint is made. If we feel that it is justified or if we believe that the law requires us to do so, we shall remove the content while doing so. If we think your complaint is vexatious or without any basis, we shall not correspond with you about it. If your complaint reasonably requires us to notify some other person, we may decide to give to that other person some of the information contained in your complaint. We do this as infrequently as possible, but it is a matter for our sole discretion whether we do give information, and if we do, what that information is. We may also compile statistics showing information obtained from this source to assess the level of service we provide, but not in a way that could identify you or any other person. If a dispute is not settled then we hope you will agree to attempt to resolve it by engaging in good faith with us in a process of mediation or arbitration. If you are in any way dissatisfied with how we process your personal data, you have a right to lodge a complaint with the Information Commissioner’s Office (ICO). This can be done at https://ico.org.uk/make-a-complaint/. We would, however, appreciate the opportunity to talk to you about your concern before you approach the ICO.</p>
+
+                    <p><strong>Retention period:</strong> Except as otherwise mentioned in this privacy notice, we keep your personal data only for as long as required by us: to provide you with the services you have requested; to comply with other law, including for the period demanded by our tax authorities; to support a claim or defence in court.</p>
+
+                    <p><strong>Compliance with the law:</strong> Our privacy policy complies with the law in the United Kingdom, specifically with the Data Protection Act 2018 (the ‘Act’) accordingly incorporating the EU General Data Protection Regulation (‘GDPR’) and the Privacy and Electronic Communications Regulations (‘PECR’).</p>
+
+                    <p><strong>Review of this privacy policy:</strong> We shall update this privacy notice from time to time as necessary.</p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- ✨ Terms & Conditions Modal Overlay -->
+    <div id="termsModal" class="modal-hidden fixed inset-0 z-[210] flex items-center justify-center bg-[#2C2A26]/80 backdrop-blur-sm p-4 lg:p-6 text-[#2C2A26]">
+        <div class="bg-[#FAF9F6] w-full max-w-3xl max-h-[90vh] overflow-y-auto p-8 lg:p-12 shadow-2xl relative">
+            <button onclick="closeTermsModal()" class="absolute top-4 right-4 sm:top-6 sm:right-6 hover:opacity-50 font-sans p-2"><i class="ph ph-x text-2xl sm:text-3xl"></i></button>
+            
+            <div class="py-4">
+                <h3 class="font-serif text-3xl lg:text-4xl mb-12 text-center lowercase">Terms and Conditions</h3>
+                
+                <div class="font-sans text-sm leading-relaxed text-[#5a564e] space-y-4 max-w-2xl mx-auto">
+                    <p>These terms and conditions are the contract between you and SENTIO Fine Art (“us”, “we”, etc). By visiting or using Our Website, you agree to be bound by them.</p>
+                    <p>They protect your rights as well as ours.</p>
+                    <p>We are SENTIO Fine Art, a company registered in England UK.</p>
+                    <p>You are: Anyone who uses Our Website.</p>
+                    <p>Please read this agreement carefully and save it. If you do not agree with it, you should leave Our Website immediately.</p>
+                    
+                    <p class="mt-8 mb-2 font-bold text-[#2c2a26]">These are the agreed terms</p>
+
+                    <h4 class="font-serif text-xl text-[#2c2a26] mt-8 mb-2">Definitions</h4>
+                    <p><strong>“Content”</strong> means the textual, visual or aural content that is encountered as part of your experience on Our Website. It may include, among other things: text, images, sounds, videos and animations.</p>
+                    <p><strong>“Intellectual Property”</strong> means intellectual property owned by us, of every sort, whether or not registered or registrable in any country, including intellectual property of all kinds coming into existence after today; and including, among others, patents, trademarks, unregistered marks, designs, copyrights, software, domain names, discoveries, creations and inventions, together with all rights which are derived from those rights.</p>
+                    <p><strong>“Our Website”</strong> means any website or service designed for electronic access by mobile or fixed devices that are owned or operated by us.</p>
+                    <p><strong>“Services”</strong> means the service provided from Our Website.</p>
+
+                    <h4 class="font-serif text-xl text-[#2c2a26] mt-8 mb-2">Children on Our Website</h4>
+                    <p>Whatever the age of consent in your country, we are anxious that they should be protected from unsuitable Content. To protect your children, you should know our policy, which is as follows:</p>
+                    <ul class="list-disc pl-5 space-y-1">
+                        <li>In the children categories, our volunteers have checked both the entries and, where relevant, the links.</li>
+                        <li>We do not knowingly collect personal information from any person under the age of 16 years.</li>
+                        <li>Any person of any age may freely access any page of Our Website. We do not check identities nor moderate Content.</li>
+                        <li>It is you, not we, who provide access to Our Website for the children in your care. It is for you to check that the Content your children might see is suitable for them.</li>
+                        <li>Where links are concerned, you may like to check the privacy policies of those sites where your children might visit frequently to see how they collect and use information.</li>
+                        <li>Filter software may also be useful to you.</li>
+                    </ul>
+                    <p>You acknowledge that we are not responsible for Content that anyone has placed on Our Website for the content of the site accessible by a link from Our Website.</p>
+                    <p>You now agree to waive any claim you may otherwise have against us on account of age-related suitability of Content and to indemnify us against any claim made by any person on behalf of a child in your care.</p>
+
+                    <h4 class="font-serif text-xl text-[#2c2a26] mt-8 mb-2">Intellectual Property</h4>
+                    <p>You agree that at all times you will:</p>
+                    <ul class="list-disc pl-5 space-y-1">
+                        <li>not do anything which does or might reduce the value of our Intellectual Property or challenge our ownership of it.</li>
+                        <li>notify us of any suspected infringement of the Intellectual Property;</li>
+                        <li>so far as concerns our work provided or made accessible by us to you, you will not:
+                            <ul class="list-circle pl-5 mt-1 space-y-1">
+                                <li>copy, or make any change to any part of its code;</li>
+                                <li>use it in any way not anticipated by this agreement;</li>
+                                <li>give access to it to any other person than you, the licensee in this agreement;</li>
+                                <li>in any way provide any information about it to any other person or generally.</li>
+                            </ul>
+                        </li>
+                        <li>not use the Intellectual Property except directly as intended by this agreement or in our interest.</li>
+                    </ul>
+
+                    <h4 class="font-serif text-xl text-[#2c2a26] mt-8 mb-2">Disclaimers and limitation of liability</h4>
+                    <p>The law differs from one country to another. This paragraph applies so far as the applicable law allows.</p>
+                    <p>All implied conditions, warranties and terms are excluded from this agreement. If in any jurisdiction an implied condition, warrant or term cannot be excluded, then this subparagraph shall be deemed to be reduced in effect, only to the extent necessary to release that specific condition, warranty or term.</p>
+                    <p>You are advised that Content may include technical inaccuracies or typographical errors. This is inevitable in any large website. We would be grateful if you bring to our immediate attention, any that you find.</p>
+                    <p>Our Website contains links to other internet websites. We have neither power nor control over any such website. You acknowledge and agree that we shall not be liable in any way for the Content of any such linked website, nor for any loss or damage arising from your use of any such website or your buying services or goods via such a website.</p>
+                    <p>The Website and our Services are provided “as is”. We make no representation or warranty that Our Website will be: useful to you; of satisfactory quality; fit for a particular purpose; available or accessible, without interruption, or without error.</p>
+                    <p>We claim no expert knowledge in any subject. We disclaim any obligation or liability to you arising directly or indirectly from information you take from Our Website.</p>
+                    <p>We accept no responsibility for third party advertisements which are posted on Our Website or through the Services;</p>
+                    <p>We shall not be liable to you for any loss or expense which is: indirect or consequential loss; or economic loss or other loss of turnover, profits, business or goodwill even if such loss was reasonably foreseeable or we knew you might incur it.</p>
+                    <p>This paragraph (and any other paragraph which excludes or restricts our liability) applies to our directors, officers, employees, subcontractors, agents and affiliated companies (who may enforce this clause under the Contracts (Rights of Third Parties) Act as well as to ourselves.</p>
+
+                    <h4 class="font-serif text-xl text-[#2c2a26] mt-8 mb-2">Miscellaneous matters</h4>
+                    <p>Our privacy policy is strong and precise. It complies fully with the Data Protection Act 2018.</p>
+                    <p>If any term or provision of this agreement is at any time held by any jurisdiction to be void, invalid or unenforceable, then it shall be treated as changed or reduced, only to the extent minimally necessary to bring it within the laws of that jurisdiction and to prevent it from being void and it shall be binding in that changed or reduced form. Subject to that, each provision shall be interpreted as severable and shall not in any way affect any other of these terms.</p>
+                    <p>No failure or delay by any party to exercise any right, power or remedy will operate as a waiver of it nor indicate any intention to reduce that or any other right in the future.</p>
+                    <p>Any communication to be served on either party by the other shall be delivered by hand or sent by first class post or by e-mail.</p>
+                    <p>It shall be deemed to have been delivered: if delivered by hand: on the day of delivery; if sent by post to the correct address: within 72 hours of posting; If sent by e-mail to the address from which the receiving party has last sent e-mail: within 24 hours if no notice of non-receipt has been received by the sender.</p>
+                    <p>The validity, construction and performance of this agreement shall be governed by the laws of England and Wales and you agree that any dispute arising from it shall be litigated only in that country.</p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Start Reveal Logic
+        if ('IntersectionObserver' in window) {
+            document.body.classList.add('js-animations-enabled');
+        }
+
+        // --- ✨ SIDEBAR TOGGLE LOGIC (DESKTOP) ---
+        const sidebarToggleBtn = document.getElementById('sidebarToggleBtn');
+        const sidebarToggleIcon = document.getElementById('sidebarToggleIcon');
+
+        if (sidebarToggleBtn) {
+            sidebarToggleBtn.addEventListener('click', () => {
+                document.body.classList.toggle('sidebar-hidden');
+                
+                // Swap the icon direction
+                if (document.body.classList.contains('sidebar-hidden')) {
+                    sidebarToggleIcon.classList.replace('ph-caret-left', 'ph-caret-right');
+                } else {
+                    sidebarToggleIcon.classList.replace('ph-caret-right', 'ph-caret-left');
+                }
+            });
+        }
+
+        const revealObserver = new IntersectionObserver((entries) => {
+            entries.forEach(entry => {
+                if (entry.isIntersecting) entry.target.classList.add('reveal-visible');
+                else entry.target.classList.remove('reveal-visible');
+            });
+        }, { threshold: 0.1, rootMargin: '0px 0px -50px 0px' });
+        document.querySelectorAll('.reveal').forEach(el => revealObserver.observe(el));
+
+        function toggleDetails(element) {
+            const panel = element.querySelector('.details-panel');
+            panel.classList.toggle('active');
+            document.querySelectorAll('.details-panel').forEach(p => {
+                if (p !== panel) p.classList.remove('active');
+            });
+        }
+
+        // UI Interactions
+        const insightModal = document.getElementById('insightModal');
+        const contactModal = document.getElementById('contactModal');
+        const privacyModal = document.getElementById('privacyModal');
+        const termsModal = document.getElementById('termsModal');
+        const modalText = document.getElementById('modalText');
+        const modalTitle = document.getElementById('modalTitle');
+        const smallImg = document.getElementById('smallPreviewImg');
+        const medImg = document.getElementById('mediumPreviewImg');
+        const largeImg = document.getElementById('largePreviewImg');
+        
+        // Mobile Menu Logic
+        const mobileMenuBtn = document.getElementById('mobileMenuBtn');
+        const closeMenuBtn = document.getElementById('closeMenuBtn');
+        const mobileMenu = document.getElementById('mobileMenu');
+
+        mobileMenuBtn.addEventListener('click', () => {
+            mobileMenu.classList.remove('hidden');
+            mobileMenu.classList.add('flex');
+            document.body.style.overflow = 'hidden';
+        });
+
+        closeMenuBtn.addEventListener('click', () => {
+            mobileMenu.classList.add('hidden');
+            mobileMenu.classList.remove('flex');
+            document.body.style.overflow = '';
+        });
+
+        document.querySelectorAll('.mobile-nav-link').forEach(link => {
+            link.addEventListener('click', () => {
+                mobileMenu.classList.add('hidden');
+                mobileMenu.classList.remove('flex');
+                document.body.style.overflow = '';
+            });
+        });
+
+        function closeInsightModal() { insightModal.classList.replace('modal-visible', 'modal-hidden'); }
+        function openContactModal() { contactModal.classList.replace('modal-hidden', 'modal-visible'); }
+        
+        // Legal Modal Logic
+        function openPrivacyModal() { privacyModal.classList.replace('modal-hidden', 'modal-visible'); }
+        function closePrivacyModal() { privacyModal.classList.replace('modal-visible', 'modal-hidden'); }
+        function openTermsModal() { termsModal.classList.replace('modal-hidden', 'modal-visible'); }
+        function closeTermsModal() { termsModal.classList.replace('modal-visible', 'modal-hidden'); }
+
+        function closeContactModal() {
+            contactModal.classList.replace('modal-visible', 'modal-hidden');
+            setTimeout(() => {
+                resetContactForm();
+                if(document.getElementById('studioContactForm')) document.getElementById('studioContactForm').reset();
+            }, 400); 
+        }
+
+        const contactForm = document.getElementById('studioContactForm');
+        const providerSelection = document.getElementById('emailProviderSelection');
+
+        function resetContactForm() {
+            if(providerSelection && contactForm) {
+                providerSelection.classList.add('hidden');
+                providerSelection.classList.remove('flex');
+                contactForm.classList.remove('hidden');
+            }
+        }
+
+        if (contactForm) {
+            contactForm.addEventListener('submit', function(e) {
+                e.preventDefault();
+                
+                const name = document.getElementById('contactName').value;
+                const address = document.getElementById('contactAddress').value;
+                const message = document.getElementById('contactMessage').value;
+
+                const emailAddress = "candaromajohnemmanuel@gmail.com";
+                const subject = encodeURIComponent(`Studio Enquiry from ${name}`);
+                const bodyText = `Name: ${name}\nAddress: ${address}\n\nMessage:\n${message}\n\n\n*If you have reference photos, please attach them to this email before sending.*`;
+                const body = encodeURIComponent(bodyText);
+
+                document.getElementById('btnGmail').href = `https://mail.google.com/mail/?view=cm&fs=1&to=${emailAddress}&su=${subject}&body=${body}`;
+                document.getElementById('btnOutlook').href = `https://outlook.live.com/mail/0/deeplink/compose?to=${emailAddress}&subject=${subject}&body=${body}`;
+                document.getElementById('btnYahoo').href = `https://compose.mail.yahoo.com/?to=${emailAddress}&subject=${subject}&body=${body}`;
+                document.getElementById('btnDefault').href = `mailto:${emailAddress}?subject=${subject}&body=${body}`;
+
+                contactForm.classList.add('hidden');
+                providerSelection.classList.remove('hidden');
+                providerSelection.classList.add('flex');
+            });
+        }
+
+        const curatorData = {
+            'Forbidden Fruit': "A striking exploration of temptation and consequence. The deep, velvety shadows contrast beautifully with the vibrant crimson of the apple, drawing the eye directly to the thematic core of the piece.",
+            'The Red Rose': "An intimate and passionate portrait. The warmth of the skin tones against the dark background creates a sense of profound closeness, anchored by the vivid pop of the rose.",
+            'Metamorphosis': "A hauntingly beautiful monochrome piece. The delicate rendering of the hands and butterflies creates a powerful narrative of silence, transformation, and internal emotion.",
+            'Ascension': "Ethereal and uplifting. The crisp blues of the sky contrast with the flowing white drapery, while the sparrows add a sense of movement and freedom to the serene composition.",
+            'Night Hunter': "A bold and atmospheric portrayal of a great horned owl swooping through the twilight. The warm sunset tones contrast fiercely with the intricate textures of the feathers.",
+            'Forest Nuthatch': "Rich with earthy greens and natural textures, this piece captures the lively spirit of two nuthatches navigating the mossy bark of ancient trees.",
+            'The Sparrow': "Intimate and delicate. This piece draws you in with its detailed focus, celebrating the subtle grace and intricate patterns of the sparrow perched quietly in the brush.",
+            'Coastal Swallow': "A sweeping interpretation of freedom. Dynamic brushstrokes and a soothing oceanic palette evoke the feeling of sea spray and endless horizons.",
+            'Winter Watch': "A majestic barn owl surveys a quiet, snow-covered landscape under a deep blue twilight sky. The painting evokes a profound sense of stillness and winter magic.",
+            'Silent Flight': "A minimalist and poetic study of movement. Soft gradients and gentle lines represent the absolute quiet of a bird in mid-glide.",
+            'Golden Hour': "Warmth radiating from the canvas. This piece is soaked in the honeyed amber tones of late afternoon sun, offering a sense of absolute peace and nostalgia.",
+            'Midnight Bloom': "A dramatic floral study. The vivid petals emerging from total darkness create a striking visual impact, exploring the themes of resilience and sudden beauty."
+        };
+
+        function getCuratorInsight(name, imgUrl, fallbackUrl) {
+            modalTitle.textContent = name;
+            modalText.textContent = curatorData[name] || "A unique piece exploring emotion and atmosphere.";
+            
+            const setupImg = (id) => {
+                const el = document.getElementById(id);
+                el.onerror = function() { this.src = fallbackUrl; this.onerror = null; };
+                el.src = imgUrl;
+            };
+
+            setupImg('smallPreviewImg');
+            setupImg('mediumPreviewImg');
+            setupImg('largePreviewImg');
+            
+            insightModal.classList.replace('modal-hidden', 'modal-visible');
+        }
+    </script>
+</body>
+</html>
